@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sealed at Midnight - Happy New Year 2027</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #ffe3ed;
+      background: #041630;
+      background-image:
+        radial-gradient(circle at 20% 20%, #1565a8 0%, transparent 45%),
+        radial-gradient(circle at 80% 15%, rgba(0, 200, 255, 0.28) 0%, transparent 42%),
+        radial-gradient(circle at 50% 90%, #0b2d5c 0%, #020914 80%);
+      overflow-x: hidden;
+    }
+
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Floating Music Toggle Button */
+    #musicToggle {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 20;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 215, 230, 0.65);
+      background: rgba(9, 34, 72, 0.85);
+      color: #ffe7a3;
+      font-size: 20px;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(0, 175, 255, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease;
+    }
+
+    #musicToggle:hover {
+      transform: scale(1.08);
+    }
+
+    .page {
+      display: none;
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      width: 100%;
+      padding: 28px 18px;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      text-align: center;
+    }
+
+    .page.is-active {
+      display: flex;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 560px;
+      padding: 42px 26px;
+      border-radius: 26px;
+      background: rgba(9, 34, 72, 0.84);
+      border: 1px solid rgba(155, 226, 255, 0.45);
+      box-shadow: 0 16px 45px rgba(0, 160, 255, 0.25);
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #ffd6e4;
+      background: rgba(255, 150, 190, 0.18);
+      border: 1px solid rgba(255, 185, 210, 0.55);
+      margin-bottom: 16px;
+    }
+
+    .sticker-slot {
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 16px;
+      border-radius: 26px;
+      border: 2px solid #ffe7a3;
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 0 24px rgba(122, 216, 255, 0.35), inset 0 0 14px rgba(255, 231, 163, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .sticker-slot:hover {
+      transform: scale(1.04);
+      border-color: #ff9ec4;
+    }
+
+    .sticker-slot video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    #stickerInput {
+      display: none;
+    }
+
+    h1.title {
+      font-size: clamp(30px, 6vw, 44px);
+      color: #ffe7a3;
+      text-shadow: 0 0 16px rgba(255, 214, 120, 0.55);
+      margin-bottom: 12px;
+      font-weight: 700;
+    }
+
+    .sub {
+      color: #9be4ff;
+      font-size: 17px;
+      margin-bottom: 20px;
+    }
+
+    .husband {
+      font-size: clamp(20px, 4.5vw, 27px);
+      color: #ff9ec4;
+      text-shadow: 0 0 14px rgba(255, 130, 180, 0.55);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .wife {
+      font-style: italic;
+      font-size: 24px;
+      color: #ffd86b;
+      margin-bottom: 30px;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 14px 34px;
+      border-radius: 999px;
+      border: 0;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #240b36;
+      background: linear-gradient(135deg, #ffe6ee, #ff9ec4 52%, #7ad8ff);
+      box-shadow: 0 0 24px rgba(255, 155, 200, 0.65);
+      transition: transform 0.18s ease;
+    }
+
+    .btn:hover { transform: scale(1.05); }
+    .btn:active { transform: scale(0.97); }
+
+    .btn-ghost {
+      padding: 10px 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 215, 230, 0.55);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffe7a3;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Page 2 */
+    #countBox {
+      font-size: clamp(84px, 24vw, 150px);
+      font-weight: 800;
+      color: #ffe7a3;
+      text-shadow: 0 0 36px rgba(255, 205, 110, 0.85);
+    }
+
+    #revealBox {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      max-width: 760px;
+    }
+
+    #revealBox.show { display: flex; }
+
+    .ny-title {
+      font-size: clamp(30px, 6.5vw, 54px);
+      color: #ffc2da;
+      text-shadow: 0 0 22px rgba(255, 145, 195, 0.8);
+      line-height: 1.25;
+    }
+
+    /* Page 3: Bigger Realistic Envelope */
+    .env-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      perspective: 1200px;
+    }
+
+    .env-prompt {
+      font-size: clamp(24px, 4.5vw, 32px);
+      color: #ffe7a3;
+      text-shadow: 0 0 16px rgba(255, 210, 120, 0.75);
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .env-btn {
+      width: min(440px, 92vw);
+      height: 290px;
+      border: 0;
+      background: transparent;
+      position: relative;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      transition: transform 0.25s ease;
+    }
+
+    .env-btn:hover { transform: translateY(-4px) scale(1.02); }
+
+    .env-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(0 24px 48px rgba(0, 165, 255, 0.42));
+      overflow: visible;
+    }
+
+    .env-flap-group {
+      transform-origin: 220px 6px;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .env-btn.opened .env-flap-group {
+      transform: rotateX(178deg);
+    }
+
+    .env-card-group {
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.18s;
+    }
+
+    .env-btn.opened .env-card-group {
+      transform: translateY(-68px);
+    }
+
+    .env-seal-group {
+      transform-origin: 220px 146px;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .env-btn.opened .env-seal-group {
+      opacity: 0;
+      transform: scale(0.5);
+    }
+
+    /* Page 4 Wishes */
+    .letter {
+      width: 100%;
+      max-width: 780px;
+      padding: 36px 24px;
+      border-radius: 24px;
+      background: rgba(8, 29, 62, 0.9);
+      border: 1px solid rgba(255, 195, 218, 0.45);
+      box-shadow: 0 18px 48px rgba(0, 160, 255, 0.28);
+      line-height: 1.85;
+      font-size: 16px;
+    }
+
+    .letter p { margin-bottom: 16px; }
+    .c-blue { color: #b5ecff; }
+    .c-gold { color: #ffe5a3; }
+    .c-pink { color: #ffb3d1; font-weight: 700; }
+
+    .urdu {
+      direction: rtl;
+      font-size: 20px;
+      line-height: 2.2;
+      color: #ffd97d;
+      background: rgba(255, 175, 205, 0.12);
+      border: 1px solid rgba(255, 200, 220, 0.35);
+      border-radius: 14px;
+      padding: 16px;
+      margin: 18px 0;
+    }
+
+    .letter-footer {
+      margin-top: 26px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 195, 218, 0.3);
+    }
+
+    /* Page 5 Hearts */
+    .hearts-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin: 24px 0;
+    }
+
+    .heart-chip {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      border: 2px solid #ffe2ec;
+      background: radial-gradient(circle at 30% 30%, #ff9ec4, #b5174b);
+      color: #fff;
+      font-size: 30px;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(255, 110, 165, 0.55);
+      transition: transform 0.18s ease;
+    }
+
+    .heart-chip:hover { transform: scale(1.14); }
+    .heart-chip.picked { border-color: #ffe7a3; box-shadow: 0 0 22px rgba(255, 231, 163, 0.9); }
+
+    .wish-box {
+      min-height: 112px;
+      padding: 20px;
+      border-radius: 16px;
+      background: rgba(255, 175, 205, 0.13);
+      border: 1px solid rgba(255, 215, 230, 0.45);
+      color: #ffe8a3;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .nav-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <!-- BACKGROUND SONG: Replace "song.mp3" with your audio file name or direct MP3 link -->
+  <audio id="bgMusic" loop preload="auto">
+    <source src="song.mp3" type="audio/mpeg" />
+  </audio>
+
+  <button type="button" id="musicToggle" aria-label="Toggle background music" title="Play / Mute Music">🔇</button>
+
+  <canvas id="fxCanvas"></canvas>
+
+  <section id="page1" class="page is-active">
+    <div class="card">
+      <div class="pill">Midnight Surprise</div>
+      <div id="stickerSlot" class="sticker-slot" role="button" tabindex="0" aria-label="Sticker video">
+        <video id="stickerVideo" autoplay loop muted playsinline>
+          <source src="d.mp4" type="video/mp4" />
+        </video>
+      </div>
+      <input type="file" id="stickerInput" accept="video/mp4,video/*,image/*" />
+      <h1 class="title">Sealed at Midnight</h1>
+      <p class="sub">A midnight secret is waiting for you</p>
+      <div class="husband">MY DEAR HUSBAND😘 Farhat❤️</div>
+      <div class="wife">From your wife</div>
+      <button type="button" id="openSecretBtn" class="btn">Open Secret</button>
+    </div>
+  </section>
+
+  <section id="page2" class="page">
+    <div id="countBox">3</div>
+    <div id="revealBox">
+      <h2 class="ny-title">Happy New Year 2027 to my love 🎆❤️</h2>
+      <button type="button" id="toEnvelopeBtn" class="btn">Click Here</button>
+    </div>
+  </section>
+
+  <section id="page3" class="page">
+    <div class="env-wrap">
+      <div class="env-prompt">💌 Click to Open 💌</div>
+      <button type="button" id="envelopeBtn" class="env-btn" aria-label="Click to open envelope">
+        <svg class="env-svg" viewBox="0 0 440 290" role="img" aria-label="Envelope">
+          <defs>
+            <linearGradient id="envBack" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#195ba3" />
+              <stop offset="100%" stop-color="#09264f" />
+            </linearGradient>
+            <linearGradient id="envFront" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2c7dd1" />
+              <stop offset="100%" stop-color="#10386e" />
+            </linearGradient>
+            <linearGradient id="envFlap" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#58b4ff" />
+              <stop offset="100%" stop-color="#1d65b8" />
+            </linearGradient>
+            <linearGradient id="letterGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fff8fa" />
+              <stop offset="100%" stop-color="#ffe3ec" />
+            </linearGradient>
+          </defs>
+
+          <!-- Envelope Back -->
+          <rect x="10" y="34" width="420" height="246" rx="18" fill="url(#envBack)" stroke="#9ae1ff" stroke-width="2" />
+
+          <!-- Sliding Letter Card Inside -->
+          <g class="env-card-group">
+            <rect x="36" y="54" width="368" height="196" rx="12" fill="url(#letterGrad)" stroke="#ffd0e0" stroke-width="2" />
+            <text x="220" y="128" text-anchor="middle" fill="#b81d56" font-size="36" font-style="italic" font-weight="700">For Farhat ❤️</text>
+            <text x="220" y="164" text-anchor="middle" fill="#7a2952" font-size="16">A Midnight Wish for 2027</text>
+          </g>
+
+          <!-- Left & Right Inner Pockets -->
+          <polygon points="10,34 228,166 10,280" fill="#134582" opacity="0.95" />
+          <polygon points="430,34 212,166 430,280" fill="#154d91" opacity="0.95" />
+
+          <!-- Bottom Fold -->
+          <polygon points="10,280 220,142 430,280" fill="url(#envFront)" stroke="#9ae1ff" stroke-width="1.5" />
+
+          <!-- Top Opening Flap -->
+          <g class="env-flap-group">
+            <polygon points="10,34 220,174 430,34" fill="url(#envFlap)" stroke="#bceaff" stroke-width="2" stroke-linejoin="round" />
+          </g>
+
+          <!-- Wax Seal -->
+          <g class="env-seal-group">
+            <circle cx="220" cy="166" r="30" fill="#d92657" stroke="#ffe4ed" stroke-width="3" />
+            <text x="220" y="176" text-anchor="middle" font-size="26">❤️</text>
+          </g>
+        </svg>
+      </button>
+    </div>
+  </section>
+
+  <section id="page4" class="page">
+    <div class="letter">
+      <p class="c-pink">𓆩♡𓆪 𝑯𝑬𝑳𝑳𝑶 𝟐𝟎𝟐𝟕, 𝑴𝒀 𝑳𝑶𝑽𝑬, 𝑴𝒀 𝑯𝑼𝑺𝑩𝑨𝑵𝑫! 🥂🎀</p>
+      <p>To the love of my life, my favourite person, my safe place, my biggest blessing and the one I want beside me through every chapter of life! 🥹❤️</p>
+      <p class="c-blue">Another year is about to begin, and honestly, I don’t know what 2027 has planned for us, but one thing I truly wish is that Allah keeps us together, strengthens our bond and fills our marriage with endless love, understanding, patience and happiness. 🫂✨</p>
+      <p class="c-gold">You are not just my husband; you are my chosen person, my home and one of the most precious blessings Allah has given me. Thank you for being part of my life, for every smile, every laugh, every little moment and every memory that makes my heart happy. I feel blessed to have someone like you to share this beautiful journey with. 🥺🤍</p>
+      <p>I pray that this year brings you everything your heart has been silently wishing for. May Allah bless you with endless happiness, unlimited success, good health, rizq, inner peace and countless reasons to smile. May He protect you from every difficulty, ease your worries, fulfil your dreams and always keep you under His protection. آمین! 🤲🏻🌙</p>
+      <div class="urdu">
+        تم میری زندگی کا وہ خوبصورت حصہ ہو،<br />
+        جس کے بغیر ہر خوشی ادھوری لگتی ہے،<br />
+        اللہ سے بس یہی دعا ہے میری،<br />
+        تمہارا ساتھ ہر جنم نہیں، پوری زندگی رہے۔ 🥀❤️
+      </div>
+      <p class="c-blue">No matter how many years pass, how many challenges come our way or how much life changes, I want us to keep choosing each other every single day. I want us to grow together, laugh together, overcome every difficulty together and create a lifetime of beautiful memories. I don’t expect a perfect life, I just want a beautiful life with you. 🫶🏻</p>
+      <div class="urdu">
+        میری ہر دعا میں تمہاری خوشیاں شامل رہیں،<br />
+        تمہارے چہرے پر ہمیشہ مسکراہٹ سجی رہے،<br />
+        تمہاری ہر مشکل آسانی میں بدل جائے،<br />
+        اور ہماری محبت وقت کے ساتھ مزید گہری ہوتی رہے۔ 🥹💗
+      </div>
+      <p class="c-gold">I want you to know that you are so special to me. Your happiness matters to me, your dreams matter to me, and your peace matters to me. I pray that I always become a reason behind your smile, a source of comfort in your difficult days and someone who makes your life a little more beautiful.</p>
+      <p>May we never lose the sweetness of our love, may we never stop appreciating each other, and may we always find our way back to each other, no matter what life brings. ❤️</p>
+      <p class="c-pink">𝑨 𝑵𝑬𝑾 𝒀𝑬𝑨𝑹, 𝑨 𝑵𝑬𝑾 𝑪𝑯𝑨𝑷𝑻𝑬𝑹, 𝑩𝑼𝑻 𝑻𝑯𝑬 𝑺𝑨𝑴𝑬 𝑳𝑶𝑽𝑬, 𝑻𝑯𝑬 𝑺𝑨𝑴𝑬 𝑻𝑾𝑶 𝑯𝑬𝑨𝑹𝑻𝑺! ♾️❤️</p>
+      <p class="c-gold">𓆩🥂𓆪 𝑯𝑨𝑷𝑷𝒀 𝑵𝑬𝑾 𝒀𝑬𝑨𝑹 𝟐𝟎𝟐𝟕, 𝑴𝒀 𝑯𝑼𝑺𝑩𝑨𝑵𝑫, 𝑴𝒀 𝑭𝑨𝑽𝑶𝑼𝑹𝑰𝑻𝑬 𝑯𝑼𝑴𝑨𝑵! 🎆</p>
+      <p class="c-blue">Here’s to another year of loving you, supporting you, praying for you and making beautiful memories together. May Allah keep us together in this world and reunite us in Jannah. آمین! 🤲🏻❤️</p>
+      <p class="c-pink">𝑨𝑳𝑾𝑨𝒀𝑺 𝒀𝑶𝑼, 𝑰𝑵 𝑬𝑽𝑬𝑹𝒀 𝑪𝑯𝑨𝑷𝑻𝑬𝑹, 𝑰𝑵 𝑬𝑽𝑬𝑹𝒀 𝑳𝑰𝑭𝑬𝑻𝑰𝑴𝑬! ♡</p>
+
+      <div class="letter-footer">
+        <button type="button" id="moreWishesBtn" class="btn">Click for More Wishes</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="page5" class="page">
+    <div class="card">
+      <h2 class="title" style="font-size: 30px;">Hearts for Farhat</h2>
+      <p class="sub">Tap a heart to read a wish</p>
+
+      <div class="hearts-row" id="heartsRow">
+        <button type="button" class="heart-chip" data-wish="0">❤️</button>
+        <button type="button" class="heart-chip" data-wish="1">💛</button>
+        <button type="button" class="heart-chip" data-wish="2">🩷</button>
+        <button type="button" class="heart-chip" data-wish="3">💙</button>
+        <button type="button" class="heart-chip" data-wish="4">💜</button>
+        <button type="button" class="heart-chip" data-wish="5">🤍</button>
+      </div>
+
+      <div class="wish-box" id="wishBox">Click any heart above to reveal a wish 💕</div>
+
+      <div class="nav-row">
+        <button type="button" id="backToLetterBtn" class="btn-ghost">← Back to Letter</button>
+        <button type="button" id="restartBtn" class="btn-ghost">Start Again</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      var pages = document.querySelectorAll(".page");
+      var countBox = document.getElementById("countBox");
+      var revealBox = document.getElementById("revealBox");
+      var envelopeBtn = document.getElementById("envelopeBtn");
+      var wishBox = document.getElementById("wishBox");
+      var stickerSlot = document.getElementById("stickerSlot");
+      var stickerInput = document.getElementById("stickerInput");
+      var stickerVideo = document.getElementById("stickerVideo");
+      var bgMusic = document.getElementById("bgMusic");
+      var musicToggle = document.getElementById("musicToggle");
+      var countdownTimer = null;
+      var fireworksOn = false;
+      var envelopeOpening = false;
+
+      var wishes = [
+        "May Allah bless you with unshakable health and deep peace in every day of 2027. ❤️",
+        "May every silent dream you hold in your heart come true this year, Farhat. 💛",
+        "May our home stay full of laughter, warmth, barakah, and gentle moments. 🩷",
+        "May Allah protect your steps, ease every worry, and open doors of endless rizq. 💙",
+        "May our love grow softer, stronger, and closer with every passing season. 💜",
+        "No matter where 2027 leads, my favorite place will always be beside you. 🤍"
+      ];
+
+      function playMusic() {
+        if (!bgMusic) return;
+        bgMusic.volume = 0.6;
+        var p = bgMusic.play();
+        if (p && typeof p.then === "function") {
+          p.then(function () {
+            musicToggle.textContent = "🔊";
+          }).catch(function () {
+            musicToggle.textContent = "🔇";
+          });
+        } else {
+          musicToggle.textContent = "🔊";
+        }
+      }
+
+      musicToggle.addEventListener("click", function () {
+        if (bgMusic.paused) {
+          playMusic();
+        } else {
+          bgMusic.pause();
+          musicToggle.textContent = "🔇";
+        }
+      });
+
+      stickerSlot.addEventListener("click", function () {
+        stickerInput.click();
+      });
+
+      stickerSlot.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          stickerInput.click();
+        }
+      });
+
+      stickerInput.addEventListener("change", function () {
+        var file = this.files && this.files[0];
+        if (!file) return;
+        var url = URL.createObjectURL(file);
+        stickerVideo.src = url;
+        stickerVideo.play().catch(function () {});
+      });
+
+      function goTo(id) {
+        for (var i = 0; i < pages.length; i++) {
+          pages[i].classList.remove("is-active");
+        }
+        var target = document.getElementById(id);
+        if (target) target.classList.add("is-active");
+        window.scrollTo(0, 0);
+      }
+
+      document.getElementById("openSecretBtn").addEventListener("click", function () {
+        playMusic();
+        if (countdownTimer) clearInterval(countdownTimer);
+        revealBox.classList.remove("show");
+        countBox.style.display = "block";
+        var n = 3;
+        countBox.textContent = n;
+        goTo("page2");
+
+        countdownTimer = setInterval(function () {
+          n -= 1;
+          if (n > 0) {
+            countBox.textContent = n;
+          } else {
+            clearInterval(countdownTimer);
+            countBox.style.display = "none";
+            revealBox.classList.add("show");
+            fireworksOn = true;
+          }
+        }, 1000);
+      });
+
+      document.getElementById("toEnvelopeBtn").addEventListener("click", function () {
+        envelopeOpening = false;
+        envelopeBtn.classList.remove("opened");
+        goTo("page3");
+      });
+
+      envelopeBtn.addEventListener("click", function () {
+        if (envelopeOpening) return;
+        envelopeOpening = true;
+        envelopeBtn.classList.add("opened");
+        setTimeout(function () { goTo("page4"); }, 1150);
+      });
+
+      document.getElementById("moreWishesBtn").addEventListener("click", function () {
+        goTo("page5");
+      });
+
+      document.getElementById("backToLetterBtn").addEventListener("click", function () {
+        goTo("page4");
+      });
+
+      document.getElementById("restartBtn").addEventListener("click", function () {
+        fireworksOn = false;
+        goTo("page1");
+      });
+
+      var chips = document.querySelectorAll(".heart-chip");
+      for (var i = 0; i < chips.length; i++) {
+        chips[i].addEventListener("click", function () {
+          var idx = parseInt(this.getAttribute("data-wish"), 10);
+          wishBox.textContent = wishes[idx] || wishes[0];
+          this.classList.add("picked");
+        });
+      }
+
+      var canvas = document.getElementById("fxCanvas");
+      var ctx = canvas && canvas.getContext ? canvas.getContext("2d") : null;
+      var sparks = [];
+
+      function fitCanvas() {
+        if (!canvas) return;
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      fitCanvas();
+      window.addEventListener("resize", fitCanvas);
+
+      function burst() {
+        if (!ctx || !fireworksOn) return;
+        var colors = ["#7ad8ff", "#ffe7a3", "#ff9ec4", "#ffffff", "#ffd166"];
+        var color = colors[Math.floor(Math.random() * colors.length)];
+        var cx = Math.random() * canvas.width;
+        var cy = Math.random() * canvas.height * 0.55 + 30;
+        for (var i = 0; i < 32; i++) {
+          var angle = Math.random() * Math.PI * 2;
+          var speed = Math.random() * 4.5 + 1.2;
+          sparks.push({
+            x: cx, y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            color: color
+          });
+        }
+      }
+
+      setInterval(burst, 700);
+
+      function tick() {
+        if (ctx) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          var next = [];
+          for (var i = 0; i < sparks.length; i++) {
+            var s = sparks[i];
+            s.x += s.vx;
+            s.y += s.vy;
+            s.vy += 0.04;
+            s.alpha -= 0.016;
+            if (s.alpha > 0) {
+              ctx.globalAlpha = s.alpha;
+              ctx.fillStyle = s.color;
+              ctx.beginPath();
+              ctx.arc(s.x, s.y, 2.5, 0, Math.PI * 2);
+              ctx.fill();
+              next.push(s);
+            }
+          }
+          sparks = next;
+          ctx.globalAlpha = 1;
+        }
+        requestAnimationFrame(tick);
+      }
+      tick();
+    })();
+  </script>
+</body>
+</html>
